@@ -1,55 +1,42 @@
-# 🇱🇦 KIPTEXT API · Lao Number to Text Converter
+# kip to Lao text
 
-A powerful Lao language API built with **Next.js 14** (App Router, TypeScript), converting numbers into fully written Lao text — including native Lao script, Lao numerals, and karaoke-style romanization.
+A small Next.js app that turns a number of kip into the Lao words you would say out loud,
+which is what you need on an invoice or a receipt.
 
----
+Enter an amount, get the text. The same conversion is available over a route handler for
+other services that print receipts.
 
-## ✨ Features
+## Layout
 
-- 🔢 Converts integers and decimals into full Lao text
-- 🎤 Outputs karaoke-style Lao pronunciation in English letters
-- 🔡 Converts digits into Lao numerals (໐-໙)
-- 📦 JSON API built with **Next.js API Route**
-- 💅 UI documentation page with **Tailwind CSS**
-- 🌐 Lao font support with [Noto Sans Lao](https://fonts.google.com/specimen/Noto+Sans+Lao)
-
----
-
-## 🚀 Demo
-
-> API Example
-
-**GET** `/api/kiptext?number=9876543210`
-
-**JSON Response:**
-
-```json
-{
-  "number": "9876543210",
-  "lo": "ເກົ້າພັນແປດຮ້ອຍເຈັດສິບຫົກລ້ານຫ້າແສນສີ່ຫມື່ນສາມພັນສອງຮ້ອຍສິບ",
-  "origin": "໙໘໗໖໕໔໓໒໑໐",
-  "oke": "kao phan paet hoi chet sip hok lan ha saen si muen sam phan song hoi sip"
-}
+```
+app/page.tsx              the form and the result
+app/kiptext.ts            the conversion itself
+app/api/kiptext/route.ts  JSON endpoint used by the page and by other callers
+app/layout.tsx            shell
 ```
 
-> Max supported input: `9999999999`
-
----
-
-## 📦 Installation
+## Run
 
 ```bash
-git clone https://github.com/yourusername/kiptext-api
-cd kiptext-api
 npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
----
-
-## 🛠️ Development
+## Use over HTTP
 
 ```bash
-npm run dev
+curl "http://localhost:3000/api/kiptext?amount=1250000"
 ```
 
-Visit: [http://localhost:3000](http://localhost:3000) for the documentation page.
+The response carries the Lao text for the amount. The route takes the same value the page
+does, so the two can never disagree.
+
+## Notes
+
+- The conversion lives in one module and has no React in it, so it can be imported by a
+  script or moved to the server without changes.
+- Amounts are handled as integers. Kip has no subunit in everyday use, so there is no decimal
+  handling to get wrong.
+- Lao digits and the words for tens of thousands are the parts that usually break in a naive
+  implementation, which is why this is a module rather than an inline function in the page.
