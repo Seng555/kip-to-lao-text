@@ -1,42 +1,42 @@
-# kip to Lao text
+# Kip to Lao text
 
-A small Next.js app that turns a number of kip into the Lao words you would say out loud,
-which is what you need on an invoice or a receipt.
+A Next.js app and HTTP API for writing amounts on Lao receipts. Type an
+amount to see it in Lao words, Lao digits and a romanized reading. The
+preview runs in the browser. Its link opens the same result as JSON.
 
-Enter an amount, get the text. The same conversion is available over a route handler for
-other services that print receipts.
+![Live amount preview and API example](docs/preview.png)
 
-## Layout
+## Run locally
 
-```
-app/page.tsx              the form and the result
-app/kiptext.ts            the conversion itself
-app/api/kiptext/route.ts  JSON endpoint used by the page and by other callers
-app/layout.tsx            shell
-```
+Use Node.js 22 or 24. The app bundles Noto Sans Lao with the build.
 
-## Run
-
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build && npm start
+```sh
+npm ci
+npm test
+npm run dev
 ```
 
-## Use over HTTP
+Open [the converter](http://localhost:3000) or
+[request the number 21](http://localhost:3000/api/kiptext?number=21).
 
-```bash
-curl "http://localhost:3000/api/kiptext?amount=1250000"
+```json
+{"number":"21","lo":"ຊາວເອັດ","origin":"໒໑","oke":"sao et"}
 ```
 
-The response carries the Lao text for the amount. The route takes the same value the page
-does, so the two can never disagree.
+## Why the API accepts a string
 
-## Notes
+An invoice can show `1.20` or `1.2`. Parsing the entire value as a JavaScript
+number would lose the final zero. The [formatter](app/kiptext.ts) splits the
+input before conversion. `number` keeps the original text and `origin` maps
+each digit to Lao. When a decimal point is present, the spoken forms read two
+digits after it. For example, `1.20` reads as `neung chut song soun`.
 
-- The conversion lives in one module and has no React in it, so it can be imported by a
-  script or moved to the server without changes.
-- Amounts are handled as integers. Kip has no subunit in everyday use, so there is no decimal
-  handling to get wrong.
-- Lao digits and the words for tens of thousands are the parts that usually break in a naive
-  implementation, which is why this is a module rather than an inline function in the page.
+Pass exactly one `number` from 0 through 9,999,999,999 with up to two decimal
+places. Signs, commas, scientific notation, duplicate parameters and values
+above the limit return HTTP 400. The [route](app/api/kiptext/route.ts) and
+[React preview](app/amount-preview.tsx) use the same validation.
+
+## Checks
+
+`npm test` compiles the route and runs the [test cases](test/kiptext.test.cjs).
+Use `npm run lint` and `npm run build` to check the complete app.

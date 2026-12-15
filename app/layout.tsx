@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Lao } from "next/font/google";
+import "@fontsource-variable/noto-sans-lao";
 import "./globals.css";
-
-// ⛳ Lao font only
-const notoLao = Noto_Sans_Lao({
-  subsets: ["lao"],
-  variable: "--font-lao",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "KIPTEXT API",
@@ -21,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="lo">
-      <body className={`${notoLao.variable} font-lao antialiased`}>
+      <body className="font-lao antialiased">
         {children}
       </body>
     </html>
